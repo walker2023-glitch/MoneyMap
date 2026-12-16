@@ -26,11 +26,10 @@ Included:
 - Goal forecasts using assumptions blended with recent actuals
 - Category overspending and spending-trend insights
 - Extra-savings opportunities
-- AI goal-coach UI and provider-neutral service boundary
-- Live product research planned for a later integration
-- Explicit approval before any financial change is saved
-- Device-local financial storage
-- CSV, JSON, and human-readable report export planned
+- A demo goal coach behind a provider-neutral service boundary
+- Explicit approval before a coach draft is saved
+- Device-local financial storage in IndexedDB
+- Audit history for approved and direct financial changes
 
 Not included in the MVP:
 
@@ -47,90 +46,108 @@ Not included in the MVP:
 - Automated debt management
 - Tax reporting
 - Bill negotiation
+- A real AI provider
+- Live product research
+- Authentication
 
-## Core user flow
+## Goal-coach workflow
 
-1. The user creates a goal manually or starts with a vague goal in the AI coach.
-2. The coach asks clarifying questions and produces an editable structured draft.
-3. For a purchase goal, a later research integration can present three informational product options with prices, sources, pros, cons, and checked dates.
-4. The user selects, edits, and explicitly approves the goal.
-5. MoneyMap saves the approved goal and records an audit event.
-6. The user records transactions and assumptions.
-7. Deterministic application code calculates balances, forecasts, confidence, and insights.
-8. Dashboards and chat explain whether the user is on track.
+The coach is a **demo placeholder**. No AI provider is connected, and it does not use a real model. The screen says so.
 
-## Technical architecture
+1. The user types a vague goal, such as “Buy a computer”.
+2. The coach asks what it will be used for, the preferred operating system or model, performance needs, a price range, and the desired date.
+3. Those answers stay in editable fields labeled as something the user entered.
+4. The user generates a draft. The draft is labeled as a draft and is not a saved goal.
+5. The draft shows a goal name, description, goal type, target amount, target date, starting balance, cash buffer, priority, and the assumptions the placeholder used. The user can edit every field.
+6. Saving the draft only keeps the conversation on this device.
+7. **Approve and save goal** is the step that writes the goal. Until that click, no goal is created.
+8. Approval also writes an audit event. Later edits and deletes of financial records write audit events too.
 
-- React + TypeScript + Vite
-- Responsive, mobile-first PWA
-- IndexedDB for device-local financial data
-- Typed persistence adapters that can later be replaced or extended with Dexie
-- Deterministic TypeScript calculation services
-- Provider-neutral, server-side AI boundary
-- Server-side live research boundary for future product recommendations
-- Explicit approval workflow for all mutations
-- Audit history for approved financial changes
-- GitHub Actions for typecheck, build, and tests
+Badges separate four kinds of information:
 
-Financial values must be represented as integer cents. The AI may explain results, but it must not perform the underlying financial arithmetic.
+- **You entered** — answers and edits the user typed
+- **Demo suggestion** — placeholder coach text
+- **Draft** — a proposal that is not saved as a goal
+- **Approved** — financial data the user explicitly saved
+- **Calculated** — arithmetic done by the app, not by the coach
+
+A real provider can replace the demo adapter later without rewriting the screens. The UI calls one service with `sendChatMessage`, `generateGoalQuestions`, `draftGoal`, `explainForecast`, and `suggestGoalAdjustment`.
+
+## Local-only storage
+
+Financial data, assumptions, chat, and audit history are stored in IndexedDB on this device.
+
+**MoneyMap does not sync or back up financial data across devices.** Signing in, when it exists, will not restore this data. The same warning is shown in the app.
+
+Demo goals, transactions, and assumptions are inserted only when the database is empty. Opening the app again does not duplicate them. If IndexedDB is missing or a read or write fails, the app shows an error instead of pretending the data was saved.
+
+Money is stored as integer cents.
 
 ## Local development
 
-Install dependencies:
+Install dependencies from the lockfile:
 
-~~~bash
-npm install
-~~~
+```bash
+npm ci
+```
 
 Start the development server:
 
-~~~bash
+```bash
 npm run dev
-~~~
+```
 
-Run typechecking:
+Typecheck:
 
-~~~bash
+```bash
 npm run lint
-~~~
+```
 
-Run a production build:
+Production build:
 
-~~~bash
+```bash
 npm run build
-~~~
+```
 
-Run tests:
+Tests (Vitest):
 
-~~~bash
+```bash
 npm test
-~~~
+```
 
-Financial data is stored on the current device. Signing in on another device will not restore or synchronize local financial data. Authentication and cloud sync are intentionally separate future decisions.
+GitHub Actions runs `npm ci`, `npm run lint`, `npm run build`, and `npm test` on pull requests to `main`.
 
 ## Forecast rules
 
-The initial forecast model:
+The forecast is ordinary TypeScript. The coach only restates those numbers.
 
 - Default history window: three months
 - User-selectable history window: one to twelve months
-- Blend user assumptions with recent actuals
-- Exclude irregular income unless explicitly marked as expected
-- Deduct each goal's cash buffer before calculating available contributions
-- Let users decide how to handle competing goals after the AI explains tradeoffs
-- Show a confidence label, date range, assumptions, warnings, and supporting transactions
-- Use exact arithmetic for known values and visible uncertainty for estimates
+- Blend monthly assumptions with recent actuals when both exist
+- Exclude irregular income unless it is marked as expected
+- Goal balance = starting balance + contributions − withdrawals
+- Reserve an unfunded cash buffer before calling surplus an available contribution. If the balance already covers the buffer, the positive monthly surplus is available. The forecast date still adds the full positive surplus to the balance, because buffer money stays in the goal.
+- If income or spending data is missing, show a warning and a best-effort estimate
+- Show a confidence label, date range, assumptions, and the transactions that supported the math
+- Competing goals are named. The user decides how to split surplus.
 
 ## Privacy and safety
 
-MoneyMap should not collect bank credentials, account numbers, or full payment details.
+MoneyMap does not collect bank credentials, account numbers, or full payment details.
 
-The AI-data setting may allow the AI to use the user's full relevant financial history, but requests should still be minimized to the data needed for the current question. Users should be able to delete chat history and individual financial records.
+Chat stays on the device until the user deletes a message, a conversation, or all chat history. Individual goals, transactions, and assumptions can be deleted too.
 
-All AI-generated financial changes are drafts until the user approves them.
+All coach output is a draft until the user approves it. Direct forms save because the user submitted them, and those saves are audited.
+
+## Future work
+
+- Authentication with a managed provider. Login must not be described as a backup while storage is device-local.
+- A real AI provider behind the existing service interface, with constrained tools, an evaluation set, and privacy controls.
+- Live product research: three informational options with price, source, pros, cons, and checked date, plus a fallback when research fails. No affiliate links or checkout.
+- Export, browser hardening, security review, metrics, and deployment.
 
 ## Project status
 
-The repository contains the initial dashboard, goal views, transaction and goal forms, local persistence foundation, architecture documentation, and CI workflow. Authentication, production AI integration, live product research, and deployment hosting remain future work.
+Phase 2 is the goal-planning foundation: assumptions, IndexedDB for each entity, the demo coach, approval, audit history, calculation tests, and CI that installs from the lockfile. The phase 1 single-record store is replaced when the database upgrades to version 2.
 
-See [AGENTS.md](AGENTS.md) for the complete product plan and instructions for future coding agents.
+See [AGENTS.md](AGENTS.md) for the product plan and [docs/architecture.md](docs/architecture.md) for the boundaries.
