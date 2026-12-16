@@ -1,4 +1,5 @@
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import { loadLocalState, saveLocalState } from "./persistence";
 
 type Goal = {
   id: string;
@@ -42,6 +43,21 @@ function App() {
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
   const [showTransaction, setShowTransaction] = useState(false);
   const [showGoalForm, setShowGoalForm] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    loadLocalState<Goal, Transaction>().then((saved) => {
+      if (saved) {
+        setGoals(saved.goals);
+        setTransactions(saved.transactions);
+      }
+      setHydrated(true);
+    }).catch(() => setHydrated(true));
+  }, []);
+
+  useEffect(() => {
+    if (hydrated) void saveLocalState({ goals, transactions });
+  }, [goals, transactions, hydrated]);
 
   const totalTarget = goals.reduce((sum, goal) => sum + goal.targetCents, 0);
   const totalSaved = goals.reduce((sum, goal) => sum + goal.savedCents, 0);
