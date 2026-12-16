@@ -13,6 +13,7 @@ button { cursor: pointer; }
 .eyebrow, .coach-kicker { margin: 0 0 8px; color: #0f766e; font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
 h1, h2, h3, p { margin-top: 0; }
 h1 { margin-bottom: 10px; font-size: clamp(38px, 7vw, 68px); letter-spacing: -.07em; line-height: .95; }
+h1.section-title { font-size: clamp(32px, 4vw, 44px); }
 h2 { margin-bottom: 8px; font-size: 24px; letter-spacing: -.04em; }
 h3 { margin: 18px 0 8px; font-size: 21px; }
 .summary-grid, .goal-grid, .two-column, .stat-grid { display: grid; gap: 16px; }
@@ -58,4 +59,82 @@ h3 { margin: 18px 0 8px; font-size: 21px; }
 .form-grid label { display: grid; gap: 7px; color: #375851; font-size: 13px; font-weight: 700; }
 .form-grid input, .form-grid select, .form-grid textarea { width: 100%; border: 1px solid #cfe0d8; border-radius: 10px; padding: 11px 12px; color: #17332f; background: #fbfdfb; }
 .form-grid textarea { min-height: 78px; resize: vertical; }
-@media (max-width: 760px) { .shell { padding: 18px; }.topbar { margin-bottom: 38px; }.page-header, .coach-card { align-items: flex-start; flex-direction: column; }.summary-grid, .goal-grid, .two-column { grid-template-columns: 1fr; }.stat-grid { grid-template-columns: repeat(2, 1fr); }.actions { width: 100%; }.actions .button { flex: 1; } }
+.disclosure-bar { margin: -28px 0 22px; padding: 12px 14px; border-radius: 14px; background: #e7f3ee; color: #1d4f47; font-size: 14px; font-weight: 650; }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.nav button { border: 0; border-radius: 999px; padding: 8px 14px; color: #3e615a; background: transparent; font-weight: 750; }
+.nav button[aria-current="page"] { color: white; background: #0f766e; }
+.actions { flex-wrap: wrap; justify-content: flex-end; }
+.badge-row, .inline-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 8px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.badge.user { color: #1d4e89; background: #e7f0fa; }
+.badge.demo { color: #7a4e12; background: #fff1d6; }
+.badge.draft { color: #8a3d12; background: #ffedd8; }
+.badge.approved { color: #0f5c4c; background: #d9f5ec; }
+.badge.calculated { color: #145e55; background: #e5f3ee; }
+.badge.sample { color: #3d5270; background: #e8eef5; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 22px; padding: 0; list-style: none; }
+.legend li { display: flex; align-items: center; gap: 8px; color: #4d675f; font-size: 13px; }
+.storage-error { margin: 0 0 20px; padding: 16px 18px; border: 1px solid #e7b4ac; border-left: 6px solid #ba5a4c; border-radius: 16px; background: #fff6f4; color: #6d2e26; }
+.storage-error p { margin-bottom: 12px; }
+.demo-banner, .disclaimer { margin: 0 0 16px; padding: 14px; border-radius: 14px; background: #fff8eb; color: #6d4a16; }
+.demo-banner { display: flex; gap: 12px; align-items: flex-start; }
+.demo-banner p, .disclaimer { margin: 0; }
+.user-panel { background: #f5f9fd; }
+.draft-panel { border: 2px dashed #e2a15a; background: #fffaf3; }
+.approved-panel { border: 2px solid #8dcebc; background: #f3fbf7; }
+.demo-panel { background: #fffaf3; }
+.field-heading { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.field-error { color: #9a3d32; font-size: 13px; font-weight: 700; }
+.hint, .footer, .warning { color: #5d766f; font-size: 13px; }
+.warning { margin: 16px 0 0; padding: 12px; border-radius: 12px; background: #fff6e8; color: #7a4e12; }
+.footer { margin-top: 36px; }
+.coach-layout, .stack { display: grid; gap: 16px; }
+.coach-layout { grid-template-columns: minmax(0, 1.7fr) minmax(260px, .8fr); align-items: start; }
+.steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.steps li { border-radius: 999px; padding: 6px 10px; color: #6c827d; background: #eef3f0; font-size: 13px; font-weight: 750; }
+.steps li.current { color: white; background: #0f766e; }
+.steps li.done { color: #0f5c4c; background: #d9f5ec; }
+.message { margin: 12px 0; padding-bottom: 12px; border-bottom: 1px solid #edf2ef; }
+.message p { margin-bottom: 8px; }
+.plain-list { margin: 0; padding-left: 18px; }
+.plain-list li { margin: 8px 0; }
+.session-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pattern { margin: 16px 0; }
+.pattern-top { display: grid; gap: 4px; margin-bottom: 8px; }
+.pattern-top span, .bar-row span { color: #5d766f; font-size: 13px; }
+.bar-row { display: grid; grid-template-columns: 92px 1fr auto; gap: 8px; align-items: center; margin: 6px 0; }
+.bar-track { height: 10px; overflow: hidden; border-radius: 99px; background: #e8efeb; }
+.bar-track span { display: block; height: 100%; background: #18a88f; }
+.bar-track.over span { background: #ba5a4c; }
+.history-select { display: grid; gap: 6px; color: #375851; font-size: 13px; font-weight: 750; }
+.history-select select, .checks { border: 1px solid #cfe0d8; border-radius: 10px; background: #fbfdfb; }
+.history-select select { padding: 10px 12px; }
+.checks { margin: 0; padding: 12px; }
+.checks legend { padding: 0 4px; font-size: 13px; }
+.check { display: flex !important; grid-template-columns: none; align-items: center; gap: 8px; }
+.check input { width: auto; }
+.activity-actions { display: flex; align-items: center; gap: 10px; }
+.danger-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
+.button.danger { background: #9a3d32; }
+.danger-text { color: #9a3d32 !important; }
+.audit-notes { display: grid; gap: 4px; margin-top: 6px; }
+.draft-total { font-size: 18px; }
+.money-input { display: flex; align-items: center; gap: 8px; }
+.money-input span { color: #375851; font-weight: 800; }
+.money-input input { flex: 1; width: auto; }
+.suggestion { margin-top: 12px; padding-top: 12px; border-top: 1px solid #f0e2c8; }
+.panel.quiet { margin-bottom: 24px; }
+.confidence.high { color: #0f766e; }
+.confidence.low { color: #9a3d32; }
+@media (max-width: 760px) {
+  .shell { padding: 18px; }
+  .topbar { margin-bottom: 28px; }
+  .page-header, .coach-card, .demo-banner { align-items: flex-start; flex-direction: column; }
+  .summary-grid, .goal-grid, .two-column, .coach-layout { grid-template-columns: 1fr; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .actions { width: 100%; }
+  .actions .button { flex: 1; }
+  .disclosure-bar { margin-top: -8px; }
+  .bar-row { grid-template-columns: 72px 1fr; }
+  .bar-row span:last-child { grid-column: 2; }
+}
