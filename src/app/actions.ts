@@ -147,9 +147,13 @@ export async function updateGoal(goal: Goal, patch: Partial<GoalInput> & { statu
   return loadAll();
 }
 
-export async function approveTargetDateChange(goal: Goal, targetDate: string): Promise<AppData> {
+export async function approveTargetDateChange(
+  goal: Goal,
+  targetDate: string,
+  provider: "demo-placeholder" | "gemini" = "demo-placeholder",
+): Promise<AppData> {
   const now = nowIso();
-  const result = changeGoalTargetDate(goal, targetDate, now);
+  const result = changeGoalTargetDate(goal, targetDate, now, undefined, provider);
   await writeAtomically([
     { type: "put", store: "goals", value: result.goal },
     { type: "put", store: "auditEvents", value: result.auditEvent },

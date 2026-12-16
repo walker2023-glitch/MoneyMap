@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { goalCoach } from "../ai/service";
-import { DEMO_DISCLAIMER } from "../ai/types";
+import type { GoalCoachProvider, ProviderId } from "../ai/types";
 import { validateGoalDraft } from "../domain/draft";
 import { formatCents } from "../domain/money";
 import { createId } from "../domain/ids";
 import {
   GOAL_TYPES,
+  type ChatMessage,
   type ChatSession,
   type CoachAnswers,
   type DraftField,
   type GoalDraft,
   type GoalType,
 } from "../domain/types";
+import { CoachPrivacyPanel, useCoachConnection } from "./CoachPrivacy";
 import { Badge, DollarField, Legend, SourceBadge, errorMessage, settle } from "./widgets";
 
 const emptyAnswers = (vagueGoal = ""): CoachAnswers => ({
@@ -48,6 +49,7 @@ export function CoachView({
   onOpenGoal: (goalId: string) => void;
   onStartNew: () => void;
 }) {
+  const { coach, mode } = useCoachConnection();
   const session = sessions.find((item) => item.id === activeSessionId) ?? null;
   const [vagueGoal, setVagueGoal] = useState("Buy a computer");
   const [answers, setAnswers] = useState<CoachAnswers>(emptyAnswers());
@@ -130,10 +132,7 @@ export function CoachView({
         </div>
         <button className="button secondary" type="button" onClick={onStartNew}>New conversation</button>
       </section>
-      <div className="demo-banner" role="note">
-        <Badge kind="demo">Demo placeholder</Badge>
-        <p>{DEMO_DISCLAIMER} Suggestions on this page are local templates. They are not a connected model, and they do not look up live prices.</p>
-      </div>
+      <CoachPrivacyPanel />
       <Legend />
       <div className="coach-layout">
         <div>
@@ -153,14 +152,14 @@ export function CoachView({
                   void run(async () => {
                     const now = new Date().toISOString();
                     const [questions, reply] = await Promise.all([
-                      goalCoach.generateGoalQuestions({ vagueGoal: topic }),
-                      goalCoach.sendChatMessage({ vagueGoal: topic, messages: [{ role: "user", content: topic }] }),
+                      coach.generateGoalQuestions({ vagueGoal: topic }),
+                      coach.sendChatMessage({ vagueGoal: topic, messages: [{ role: "user", content: topic }] }),
                     ]);
                     const created: ChatSession = {
                       id: createId(),
                       title: topic,
                       phase: "questions",
-                      provider: "demo-placeholder",
+                      provider: questions.provider,
                       questions: questions.questions,
                       answers: emptyAnswers(topic),
                       draft: null,
@@ -169,7 +168,7 @@ export function CoachView({
                       updatedAt: now,
                       messages: [
                         { id: createId(), role: "user", origin: "user", content: topic, createdAt: now },
-                        { id: createId(), role: "coach", origin: "demo-suggestion", content: reply.reply, createdAt: now },
+                        { id: createId(), role: "coach", origin: messageOrigin(reply.provider), content: reply.reply, createdAt: now },
                       ],
                     };
                     await onPersist(created);
@@ -180,7 +179,7 @@ export function CoachView({
                   <textarea value={vagueGoal} onChange={(event) => setVagueGoal(event.target.value)} rows={3} />
                 </label>
                 {error ? <p className="field-error" role="alert">{error}</p> : null}
-                <button className="button" type="submit" disabled={pending}>Ask the demo coach</button>
+                <button className="button" type="submit" disabled={pending}>{mode === "gemini" ? "Ask Gemini" : "Ask the demo coach"}</button>
               </form>
             </section>
           ) : (
@@ -195,11 +194,7 @@ export function CoachView({
                 <h2>Conversation</h2>
                 {session.messages.map((message) => (
                   <article key={message.id} className={`message ${message.origin}`}>
-                    <div className="badge-row">
-                      {message.origin === "user" ? <Badge kind="user">You entered</Badge> : null}
-                      {message.origin === "demo-suggestion" ? <Badge kind="demo">Demo suggestion</Badge> : null}
-                      {message.origin === "system" ? <Badge kind="approved">Saved</Badge> : null}
-                    </div>
+                    <div className="badge-row">{messageBadge(message.origin)}</div>
                     <p>{message.content}</p>
                     <button className="text-button" type="button" onClick={() => settle(onDeleteMessage(session.id, message.id))}>Delete message</button>
                   </article>
@@ -208,7 +203,7 @@ export function CoachView({
               <section className="panel user-panel" data-testid="coach-answers">
                 <div className="badge-row"><Badge kind="user">You entered</Badge></div>
                 <h2>2. Your answers</h2>
-                <p className="muted">The questions are demo suggestions. What you type here is yours, and it is kept on this device while you edit. It is not a goal until you approve a draft.</p>
+                <p className="muted">What you type here is yours. It stays on this device until you turn Gemini on. It is not a goal until you approve a draft.</p>
                 <div className="form-grid">
                   {session.questions.map((question) => (
                     <label key={question.id}>
@@ -239,10 +234,12 @@ export function CoachView({
                       disabled={!answersReady || pending}
                       onClick={() => void run(async () => {
                         ++saveSeq.current;
-                        await enqueue(() => refreshDraft(session, answers, asOf, onPersist));
+                        await enqueue(() => refreshDraft(coach, session, answers, asOf, onPersist));
                       })}
                     >
-                      {session.draft ? "Replace draft with a new demo suggestion" : "Generate draft"}
+                      {session.draft
+                        ? mode === "gemini" ? "Replace draft with a new Gemini suggestion" : "Replace draft with a new demo suggestion"
+                        : "Generate draft"}
                     </button>
                   </div>
                 ) : null}
@@ -350,7 +347,7 @@ export function CoachView({
                 <section className="panel approved-panel" data-testid="approved-goal">
                   <div className="badge-row"><Badge kind="approved">Approved financial data</Badge></div>
                   <h2>Saved on this device</h2>
-                  <p>You approved this goal. An audit event was recorded. The demo coach did not save it on its own.</p>
+                  <p>You approved this goal. An audit event was recorded. The coach did not save it on its own.</p>
                   <button className="button" type="button" onClick={() => onOpenGoal(session.approvedGoalId!)}>View saved goal</button>
                 </section>
               ) : null}
@@ -392,15 +389,20 @@ export function CoachView({
 }
 
 async function refreshDraft(
+  coach: GoalCoachProvider,
   session: ChatSession,
   answers: CoachAnswers,
   asOf: string,
   onPersist: (session: ChatSession) => Promise<void>,
 ) {
-  const draft = await goalCoach.draftGoal({ answers: { ...answers, vagueGoal: answers.vagueGoal || session.title }, asOf });
+  const draft = await coach.draftGoal({ answers: { ...answers, vagueGoal: answers.vagueGoal || session.title }, asOf });
   const now = new Date().toISOString();
+  const label = draft.source === "gemini"
+    ? "Gemini drafted this. The amounts were calculated by MoneyMap."
+    : "Demo placeholder. No AI provider is connected, and this was not produced by a real model.";
   await onPersist({
     ...session,
+    provider: draft.source === "gemini" ? "gemini" : "demo-placeholder",
     answers: { ...answers, vagueGoal: answers.vagueGoal || session.title },
     draft,
     phase: "draft",
@@ -410,10 +412,21 @@ async function refreshDraft(
       {
         id: createId(),
         role: "coach",
-        origin: "demo-suggestion",
-        content: `${DEMO_DISCLAIMER} Draft “${draft.name}” is ${formatCents(draft.targetCents)} by ${draft.targetDate}. It is not saved until you approve it.`,
+        origin: draft.source === "gemini" ? "gemini-suggestion" : "demo-suggestion",
+        content: `${label} Draft “${draft.name}” is ${formatCents(draft.targetCents)} by ${draft.targetDate}. It is not saved until you approve it.`,
         createdAt: now,
       },
     ],
   });
+}
+
+function messageOrigin(provider: ProviderId): ChatMessage["origin"] {
+  return provider === "gemini" ? "gemini-suggestion" : "demo-suggestion";
+}
+
+function messageBadge(origin: ChatMessage["origin"]) {
+  if (origin === "user") return <Badge kind="user">You entered</Badge>;
+  if (origin === "gemini-suggestion") return <Badge kind="gemini">Gemini</Badge>;
+  if (origin === "demo-suggestion") return <Badge kind="demo">Demo suggestion</Badge>;
+  return <Badge kind="approved">Saved</Badge>;
 }

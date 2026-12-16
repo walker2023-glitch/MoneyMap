@@ -68,6 +68,7 @@ h3 { margin: 18px 0 8px; font-size: 21px; }
 .badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 8px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .badge.user { color: #1d4e89; background: #e7f0fa; }
 .badge.demo { color: #7a4e12; background: #fff1d6; }
+.badge.gemini { color: #1d4e89; background: #e7f0fa; }
 .badge.draft { color: #8a3d12; background: #ffedd8; }
 .badge.approved { color: #0f5c4c; background: #d9f5ec; }
 .badge.calculated { color: #145e55; background: #e5f3ee; }
@@ -76,9 +77,12 @@ h3 { margin: 18px 0 8px; font-size: 21px; }
 .legend li { display: flex; align-items: center; gap: 8px; color: #4d675f; font-size: 13px; }
 .storage-error { margin: 0 0 20px; padding: 16px 18px; border: 1px solid #e7b4ac; border-left: 6px solid #ba5a4c; border-radius: 16px; background: #fff6f4; color: #6d2e26; }
 .storage-error p { margin-bottom: 12px; }
-.demo-banner, .disclaimer { margin: 0 0 16px; padding: 14px; border-radius: 14px; background: #fff8eb; color: #6d4a16; }
-.demo-banner { display: flex; gap: 12px; align-items: flex-start; }
-.demo-banner p, .disclaimer { margin: 0; }
+.demo-banner, .provider-banner, .disclaimer { margin: 0 0 16px; padding: 14px; border-radius: 14px; background: #fff8eb; color: #6d4a16; }
+.provider-banner { display: flex; gap: 12px; align-items: flex-start; }
+.provider-banner p, .disclaimer { margin: 0; }
+.privacy-panel { margin: 0 0 16px; padding: 16px; border: 1px solid #cfe0d8; border-radius: 16px; background: white; }
+.privacy-panel h2 { font-size: 18px; }
+.preview-list { margin: 8px 0 12px; padding-left: 18px; }
 .user-panel { background: #f5f9fd; }
 .draft-panel { border: 2px dashed #e2a15a; background: #fffaf3; }
 .approved-panel { border: 2px solid #8dcebc; background: #f3fbf7; }
@@ -129,7 +133,7 @@ h3 { margin: 18px 0 8px; font-size: 21px; }
 @media (max-width: 760px) {
   .shell { padding: 18px; }
   .topbar { margin-bottom: 28px; }
-  .page-header, .coach-card, .demo-banner { align-items: flex-start; flex-direction: column; }
+  .page-header, .coach-card, .provider-banner { align-items: flex-start; flex-direction: column; }
   .summary-grid, .goal-grid, .two-column, .coach-layout { grid-template-columns: 1fr; }
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
   .actions { width: 100%; }

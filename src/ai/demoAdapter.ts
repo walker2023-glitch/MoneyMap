@@ -1,12 +1,12 @@
-import { addMonths, isISODate } from "../domain/dates";
-import { formatCents, parseDollarsToCents } from "../domain/money";
+import { inferGoalType, priceTargetCents, resolvePlanningDate } from "../domain/coachMath";
+import { isISODate } from "../domain/dates";
+import { formatCents } from "../domain/money";
 import type {
   CoachAnswers,
   DraftField,
   FieldSource,
   GoalDraft,
   GoalQuestion,
-  GoalType,
 } from "../domain/types";
 import { createId } from "../domain/ids";
 import {
@@ -80,47 +80,30 @@ function questionsFor(vagueGoal: string): GoalQuestion[] {
 }
 
 export function interpretPriceRange(priceRange: string): { targetCents: number; assumption: string } {
-  const matches = priceRange.match(/\d[\d,]*(?:\.\d+)?/g);
-  if (!matches || matches.length === 0) {
+  const price = priceTargetCents(priceRange);
+  if (price.placeholder) {
     return {
-      targetCents: 150000,
+      targetCents: price.targetCents,
       assumption:
         "No numeric price was provided, so the demo adapter used a placeholder target of $1,500.00. This is not a live price.",
     };
   }
-  const amounts = matches.map((value) => parseDollarsToCents(value));
-  const targetCents = Math.max(...amounts);
-  const assumption = amounts.length > 1
-    ? `The demo adapter set the target to the top of the range you entered (${formatCents(targetCents)}). Prices can change, and this is not a live quote.`
-    : `The demo adapter set the target from the price you entered (${formatCents(targetCents)}). Prices can change, and this is not a live quote.`;
-  return { targetCents, assumption };
+  const assumption = price.range
+    ? `The demo adapter set the target to the top of the range you entered (${formatCents(price.targetCents)}). Prices can change, and this is not a live quote.`
+    : `The demo adapter set the target from the price you entered (${formatCents(price.targetCents)}). Prices can change, and this is not a live quote.`;
+  return { targetCents: price.targetCents, assumption };
 }
 
-export function inferGoalType(text: string): { goalType: GoalType; assumption: string } {
-  const value = text.toLowerCase();
-  if (/debt|loan|payoff|pay off|credit card/.test(value)) {
-    return { goalType: "debt", assumption: "Goal type is debt payoff, treated as an ordinary planning goal with no automated debt management." };
-  }
-  if (/emergency|rainy day|buffer fund/.test(value)) {
-    return { goalType: "emergency", assumption: "Goal type is an emergency fund, based on the words you used." };
-  }
-  if (/trip|travel|vacation|flight|weekend away/.test(value)) {
-    return { goalType: "travel", assumption: "Goal type is travel, based on the words you used." };
-  }
-  if (/computer|laptop|phone|camera|bike|car|buy|purchase/.test(value)) {
-    return { goalType: "purchase", assumption: "Goal type is a purchase, based on the words you used." };
-  }
-  return { goalType: "other", assumption: "Goal type is other, because the description did not match a more specific type." };
-}
+export { inferGoalType };
 
 function resolveTargetDate(desired: string, asOf: string): { targetDate: string; assumption: string } {
+  const targetDate = resolvePlanningDate(desired, asOf);
   if (isISODate(desired)) {
-    return { targetDate: desired, assumption: `Target date is the date you entered (${desired}).` };
+    return { targetDate, assumption: `Target date is the date you entered (${desired}).` };
   }
-  const fallback = isISODate(asOf) ? addMonths(asOf, 12) : desired;
   return {
-    targetDate: isISODate(fallback) ? fallback : "2027-12-16",
-    assumption: `The desired date could not be read, so the demo adapter used ${isISODate(fallback) ? fallback : "2027-12-16"}, about twelve months out.`,
+    targetDate,
+    assumption: `The desired date could not be read, so the demo adapter used ${targetDate}, about twelve months out.`,
   };
 }
 

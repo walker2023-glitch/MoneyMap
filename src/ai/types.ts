@@ -21,8 +21,10 @@ export type SendChatMessageInput = {
   messages: ChatTurn[];
 };
 
+export type ProviderId = "demo-placeholder" | "gemini";
+
 export type SendChatMessageResult = {
-  provider: "demo-placeholder";
+  provider: ProviderId;
   disclaimer: string;
   reply: string;
 };
@@ -32,7 +34,7 @@ export type GenerateGoalQuestionsInput = {
 };
 
 export type GenerateGoalQuestionsResult = {
-  provider: "demo-placeholder";
+  provider: ProviderId;
   disclaimer: string;
   questions: GoalQuestion[];
 };
@@ -45,10 +47,12 @@ export type DraftGoalInput = {
 export type ExplainForecastInput = {
   goalName: string;
   forecast: ForecastResult;
+  targetDate?: string;
+  cashBufferCents?: number;
 };
 
 export type ExplainForecastResult = {
-  provider: "demo-placeholder";
+  provider: ProviderId;
   disclaimer: string;
   paragraphs: string[];
 };
@@ -57,10 +61,11 @@ export type SuggestGoalAdjustmentInput = {
   goalName: string;
   targetDate: string;
   forecast: ForecastResult;
+  cashBufferCents?: number;
 };
 
 export type GoalAdjustmentSuggestion = {
-  provider: "demo-placeholder";
+  provider: ProviderId;
   disclaimer: string;
   summary: string;
   rationale: string;
@@ -69,6 +74,10 @@ export type GoalAdjustmentSuggestion = {
 };
 
 export const DEMO_PROVIDER_ID = "demo-placeholder" as const;
+export const GEMINI_PROVIDER_ID = "gemini" as const;
 
 export const DEMO_DISCLAIMER =
   "Demo placeholder. No AI provider is connected, and this was not produced by a real model.";
+
+export const GEMINI_DISCLAIMER =
+  "Gemini suggestion from gemini-4-hydrogen. Planning assistance, not financial or investment advice. Nothing was saved. Amounts come from MoneyMap's calculator, not from the model.";

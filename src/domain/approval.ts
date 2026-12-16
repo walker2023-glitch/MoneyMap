@@ -40,11 +40,13 @@ export function approveGoalDraft(
     action: "approve",
     entityType: "goal",
     entityId: goal.id,
-    summary: `Approved “${goal.name}” from a demo coach draft. The goal is saved only because you approved it.`,
+    summary: draft.source === "gemini"
+      ? `Approved “${goal.name}” from a Gemini coach draft. The goal is saved only because you approved it.`
+      : `Approved “${goal.name}” from a demo coach draft. The goal is saved only because you approved it.`,
     createdAt: now,
     snapshot: snapshot({
       draftId: draft.id,
-      provider: "demo-placeholder",
+      provider: draft.source === "gemini" ? "gemini" : "demo-placeholder",
       assumptions: draft.assumptions,
       fieldSources: draft.fieldSources,
       answers: draft.answers,
@@ -59,6 +61,7 @@ export function changeGoalTargetDate(
   targetDate: string,
   now: string,
   auditId = createId(),
+  provider: "demo-placeholder" | "gemini" = "demo-placeholder",
 ): { goal: Goal; auditEvent: AuditEvent } {
   if (!isISODate(targetDate)) throw new Error("Target date must be YYYY-MM-DD.");
   const updated: Goal = { ...goal, targetDate, updatedAt: now };
@@ -69,7 +72,7 @@ export function changeGoalTargetDate(
     entityId: goal.id,
     summary: `Approved a target-date change for “${goal.name}” to ${targetDate}.`,
     createdAt: now,
-    snapshot: snapshot({ before: { targetDate: goal.targetDate }, after: { targetDate }, provider: "demo-placeholder" }),
+    snapshot: snapshot({ before: { targetDate: goal.targetDate }, after: { targetDate }, provider }),
   };
   return { goal: updated, auditEvent };
 }
