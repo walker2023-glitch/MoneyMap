@@ -1,0 +1,61 @@
+:root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #17332f; background: #f6f8f5; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+.shell { max-width: 1180px; margin: 0 auto; padding: 24px; }
+.topbar, .page-header, .hero-row, .section-heading, .goal-card-top, .goal-bottom, .goal-meta, .summary-footer, .actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.topbar { margin-bottom: 56px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -0.04em; }
+.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: white; background: #0f766e; }
+.device-note, .muted, .summary-card p, small { color: #6c827d; }
+.page-header { align-items: flex-end; margin-bottom: 34px; }
+.eyebrow, .coach-kicker { margin: 0 0 8px; color: #0f766e; font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+h1, h2, h3, p { margin-top: 0; }
+h1 { margin-bottom: 10px; font-size: clamp(38px, 7vw, 68px); letter-spacing: -.07em; line-height: .95; }
+h2 { margin-bottom: 8px; font-size: 24px; letter-spacing: -.04em; }
+h3 { margin: 18px 0 8px; font-size: 21px; }
+.summary-grid, .goal-grid, .two-column, .stat-grid { display: grid; gap: 16px; }
+.summary-grid { grid-template-columns: 1.3fr 1fr 1fr; margin-bottom: 56px; }
+.summary-card, .goal-card, .panel, .hero-card, .coach-card { border: 1px solid #dbe7e1; border-radius: 24px; background: white; box-shadow: 0 12px 36px rgba(40, 72, 64, .06); }
+.summary-card { padding: 24px; min-height: 148px; }
+.summary-card.featured { color: white; background: #145e55; border-color: #145e55; }
+.summary-card.featured .label, .summary-card.featured .summary-footer { color: #cce8df; }
+.summary-card strong { display: block; margin: 14px 0 10px; font-size: 32px; letter-spacing: -.05em; }
+.goal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 16px 0 48px; }
+.goal-card { padding: 24px; transition: transform .2s, box-shadow .2s; }
+.goal-card:hover { transform: translateY(-3px); box-shadow: 0 18px 42px rgba(40, 72, 64, .12); }
+.goal-card-top { color: #6c827d; }
+.goal-icon { color: #0f766e; font-size: 26px; }
+.priority { border-radius: 999px; padding: 6px 10px; color: #17675d; background: #e5f3ee; font-size: 12px; font-weight: 700; }
+.goal-amount strong { font-size: 27px; letter-spacing: -.05em; }
+.goal-amount span { margin-left: 6px; color: #6c827d; }
+.progress-track { height: 9px; margin: 18px 0 10px; overflow: hidden; border-radius: 99px; background: #e8efeb; }
+.progress-track span { display: block; height: 100%; border-radius: inherit; background: #18a88f; }
+.goal-meta, .goal-bottom { color: #55716b; font-size: 13px; }
+.goal-bottom { margin-top: 22px; padding-top: 16px; border-top: 1px solid #edf2ef; }
+.confidence { color: #a56516; font-size: 12px; font-weight: 750; }
+.coach-card { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 28px; margin-top: 30px; background: #eef7f3; }
+.button { border: 0; border-radius: 12px; padding: 12px 17px; color: white; background: #0f766e; font-weight: 750; }
+.button.secondary { color: #145e55; background: #e1f0eb; }
+.button:disabled { cursor: not-allowed; opacity: .55; }
+.text-button, .back-link { border: 0; padding: 0; color: #0f766e; background: transparent; font-weight: 750; }
+.back-link { margin-bottom: 36px; }
+.hero-card { padding: 30px; margin-bottom: 18px; }
+.hero-number { display: block; margin-top: 8px; font-size: 48px; letter-spacing: -.06em; }
+.stat-grid { grid-template-columns: repeat(4, 1fr); margin-top: 24px; }
+.stat-grid strong { display: block; margin-top: 8px; }
+.two-column { grid-template-columns: 1.2fr 1fr; }
+.panel { padding: 24px; }
+.activity { display: flex; justify-content: space-between; gap: 16px; padding: 15px 0; border-bottom: 1px solid #edf2ef; }
+.activity span { display: grid; gap: 4px; }
+.positive { color: #16846f; }.negative { color: #ba5a4c; }
+.placeholder { margin-top: 18px; padding: 14px; border: 1px dashed #b7d4c9; border-radius: 12px; color: #527c70; background: #f4fbf7; font-size: 13px; }
+.modal-backdrop { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(16, 48, 42, .36); z-index: 2; }
+.modal { position: relative; width: min(100%, 560px); max-height: 90vh; overflow: auto; padding: 30px; border-radius: 24px; background: white; box-shadow: 0 20px 80px rgba(16, 48, 42, .2); }
+.modal-close { position: absolute; top: 18px; right: 20px; border: 0; color: #55716b; background: transparent; font-size: 28px; }
+.form-grid { display: grid; gap: 15px; }
+.form-grid label { display: grid; gap: 7px; color: #375851; font-size: 13px; font-weight: 700; }
+.form-grid input, .form-grid select, .form-grid textarea { width: 100%; border: 1px solid #cfe0d8; border-radius: 10px; padding: 11px 12px; color: #17332f; background: #fbfdfb; }
+.form-grid textarea { min-height: 78px; resize: vertical; }
+@media (max-width: 760px) { .shell { padding: 18px; }.topbar { margin-bottom: 38px; }.page-header, .coach-card { align-items: flex-start; flex-direction: column; }.summary-grid, .goal-grid, .two-column { grid-template-columns: 1fr; }.stat-grid { grid-template-columns: repeat(2, 1fr); }.actions { width: 100%; }.actions .button { flex: 1; } }
