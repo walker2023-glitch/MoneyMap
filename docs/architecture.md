@@ -11,7 +11,8 @@ flowchart TD
   Client --> Coach[Goal coach screens]
   Coach --> Service[GoalCoachProvider service]
   Service --> Demo[Demo placeholder adapter]
-  Service --> Future[Future provider, not connected]
+  Service --> Proxy["/api/coach server proxy"]
+  Proxy --> Gemini[Gemini 4 Hydrogen]
   Forms --> Records[Explicit save]
   Coach --> Draft[Editable draft]
   Draft --> Approval[Explicit approval]
@@ -70,18 +71,28 @@ The coach does not redo this math. `explainForecast` prints the numbers it was g
 - `explainForecast`
 - `suggestGoalAdjustment`
 
-`createGoalCoachService` in `src/ai/service.ts` is what the UI imports. The default implementation is `demoGoalCoach`, which returns `provider: "demo-placeholder"` and a disclaimer that no model is connected. Replacing that object is the integration point for a real provider. The provider can stay in the browser or move server-side later. The screens should not need to change.
+`demoGoalCoach` returns `provider: "demo-placeholder"` and a disclaimer that no model is connected. `createGeminiGoalCoach` calls `POST /api/coach` only when the on-device consent flag `remoteCoachEnabled` is true. Otherwise it returns the demo result and does not call `fetch`.
+
+`api/coach.ts` is the Vercel function. In local dev, the Vite plugin in `vite.config.ts` serves the same path with `server/devMiddleware.ts` and `server/proxy.ts`. Both read `GEMINI_API_KEY` in Node. The client bundle does not.
+
+The proxy posts to Google's Interactions API (`https://generativelanguage.googleapis.com/v1beta/interactions`) using model `gemini-4-hydrogen`, documented at [Gemini models](https://ai.google.dev/gemini-api/docs/models). The request sets `store: false`. No extra SDK is installed; the call is `fetch`. The model may call only `readSharedGoals`, `readSharedAssumptions`, `readCalculatedForecast`, and `proposeGoalDraft`. Those tools read the payload the user opted to share, or return a draft proposal. They do not write. `src/ai/runOperation.ts` checks every model reply with `src/ai/schema.ts`. Cent amounts, the cash buffer, and the target date are then set by `src/domain/coachMath.ts`.
 
 `draftGoal` returns a `GoalDraft`. It does not write to IndexedDB. `approveGoalDraft` validates the required fields and returns a `Goal` plus an `AuditEvent`, still without writing. `approveCoachDraft` is the action that writes the goal, the audit event, and the updated chat session in one IndexedDB transaction. Calling it twice for the same draft does not create a second goal.
 
-A suggested target-date change is also inert until `approveTargetDateChange` runs.
+A suggested target-date change is also inert until `approveTargetDateChange` runs. A Gemini suggestion may only propose the forecast date the calculator already produced.
 
 Manual goal, transaction, and assumption forms save immediately because the user submitted them. Those writes include audit events. Deleting or editing a financial record does too.
 
 Chat can be saved while a draft is attached. That write touches `chatSessions` only.
 
+Consent lives in `localStorage` under `moneymap.coachConsent.v1`. It is not financial data and it does not sync. The default is off. Optional checkboxes add goal summaries or monthly assumptions. Transaction lines are not part of the payload. `src/ai/sanitize.ts` rebuilds the request from known fields before the model sees it.
+
+`src/ai/eval/cases.ts` is the fixed evaluation set. `npm test` runs it with a scripted model. `npm run eval:gemini` runs the same assertions against Gemini when `MONEYMAP_EVAL_LIVE=1` and `GEMINI_API_KEY` are set. CI does not run the live command.
+
+The proxy rejects missing consent, oversized bodies, and excess request rates. Upstream failures become 502, 504, or 422 with a short error code. Logs are operation, status, code, and duration.
+
 ## What this version does not do
 
-Authentication, live product research, bank sync, CSV import, receipt scanning, household accounts, automated transfers, proactive alerts, affiliate links, checkout, investment advice, and automated debt management are out of scope. Debt payoff is only a goal type with the same planning fields as any other goal.
+Authentication, live product research, bank sync, CSV import, receipt scanning, household accounts, automated transfers, proactive alerts, affiliate links, checkout, investment advice, and automated debt management are out of scope. Debt payoff is only a goal type with the same planning fields as any other goal. Deployment is not part of this phase; `vercel.json` only records the Vite output directory and leaves `api/coach.ts` for a later Vercel project.
 
 A future research integration should ask the clarifying questions first, then show three informational options with price, source, pros, cons, and a checked date, and fall back to a user-supplied price if research fails. It still cannot save a goal without approval.

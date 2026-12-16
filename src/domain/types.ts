@@ -60,7 +60,7 @@ export type GoalQuestion = {
   prompt: string;
   hint: string;
   input: "text" | "date";
-  origin: "demo-suggestion";
+  origin: "demo-suggestion" | "gemini-suggestion";
 };
 
 export type CoachAnswers = {
@@ -83,12 +83,12 @@ export type DraftField =
   | "priority"
   | "assumptions";
 
-export type FieldSource = "demo-suggestion" | "user-edit";
+export type FieldSource = "demo-suggestion" | "gemini-suggestion" | "calculated" | "user-edit";
 
-/** A proposal from the demo coach. This is not a saved goal. */
+/** A proposal from the coach. This is not a saved goal. */
 export type GoalDraft = {
   id: string;
-  source: "demo-adapter";
+  source: "demo-adapter" | "gemini";
   status: "draft";
   vagueGoal: string;
   answers: CoachAnswers;
@@ -107,7 +107,7 @@ export type GoalDraft = {
 export type ChatMessage = {
   id: string;
   role: "user" | "coach" | "system";
-  origin: "user" | "demo-suggestion" | "system";
+  origin: "user" | "demo-suggestion" | "gemini-suggestion" | "system";
   content: string;
   createdAt: string;
 };
@@ -118,7 +118,7 @@ export type ChatSession = {
   id: string;
   title: string;
   phase: ChatPhase;
-  provider: "demo-placeholder";
+  provider: "demo-placeholder" | "gemini";
   questions: GoalQuestion[];
   answers: CoachAnswers;
   draft: GoalDraft | null;

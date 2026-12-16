@@ -24,6 +24,7 @@ import { loadOrSeed } from "../persistence/repository";
 import { ActivityView } from "./ActivityView";
 import { AssumptionsView } from "./AssumptionsView";
 import { AuditView } from "./AuditView";
+import { CoachConnectionProvider } from "./CoachPrivacy";
 import { CoachView } from "./CoachView";
 import { DashboardView } from "./DashboardView";
 import { GoalView } from "./GoalView";
@@ -96,8 +97,9 @@ export default function App() {
         <div className="brand"><span className="brand-mark">M</span><span>MoneyMap</span></div>
         <p className="device-note">On this device only</p>
       </header>
+      <CoachConnectionProvider data={data}>
       <p className="disclosure-bar" data-testid="sync-disclosure">
-        Stored only on this device. MoneyMap does not sync or back up financial data across devices.
+        Stored only on this device. MoneyMap does not sync or back up financial data across devices. A Gemini request leaves this device only after you turn Gemini on, and it does not include your transaction history.
       </p>
       {data ? (
       <nav className="nav" aria-label="Primary">
@@ -146,8 +148,9 @@ export default function App() {
         />
       ) : null}
       <footer className="footer">
-        <p>Planning assistance, not financial advice. The goal coach is a demo placeholder and is not a real model. Sign-in, live product research, and cross-device sync are future work.</p>
+        <p>Planning assistance, not financial or investment advice. Gemini does not run unless you turn it on, and it cannot save a goal. Demo replies stay labeled as a placeholder. Sign-in, live product research, and cross-device sync are future work.</p>
       </footer>
+      </CoachConnectionProvider>
     </main>
   );
 }
@@ -252,7 +255,7 @@ function Views({
         onBack={() => setView({ name: "dashboard" })}
         onUpdate={(current: Goal, patch: Partial<GoalInput> & { status?: Goal["status"] }) => run(() => updateGoal(current, patch)).then(() => undefined)}
         onDelete={(goalId) => run(() => deleteGoal(goalId)).then(() => setView({ name: "dashboard" }))}
-        onApproveDate={(current, targetDate) => run(() => approveTargetDateChange(current, targetDate)).then(() => undefined)}
+        onApproveDate={(current, targetDate, provider) => run(() => approveTargetDateChange(current, targetDate, provider)).then(() => undefined)}
       />
     );
   }

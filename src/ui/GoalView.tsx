@@ -4,12 +4,11 @@ import { goalBalanceCents, progressPercent } from "../domain/balance";
 import { forecastGoal } from "../domain/forecast";
 import { formatCents } from "../domain/money";
 import type { AppData, Goal } from "../domain/types";
-import type { ExplainForecastResult, GoalAdjustmentSuggestion } from "../ai/types";
-import { DEMO_DISCLAIMER } from "../ai/types";
-import { goalCoach } from "../ai/service";
+import type { ExplainForecastResult, GoalAdjustmentSuggestion, ProviderId } from "../ai/types";
 import { confidenceLabel, originLabel, patternSentence } from "./copy";
+import { CoachPrivacyPanel, useCoachConnection } from "./CoachPrivacy";
 import { GoalForm } from "./forms";
-import { Badge, HistorySelect, Modal, settle } from "./widgets";
+import { Badge, HistorySelect, Modal, errorMessage, settle } from "./widgets";
 
 export function GoalView({
   goal,
@@ -30,12 +29,14 @@ export function GoalView({
   onBack: () => void;
   onUpdate: (goal: Goal, patch: Partial<GoalInput> & { status?: Goal["status"] }) => Promise<void>;
   onDelete: (goalId: string) => Promise<void>;
-  onApproveDate: (goal: Goal, targetDate: string) => Promise<void>;
+  onApproveDate: (goal: Goal, targetDate: string, provider: ProviderId) => Promise<void>;
 }) {
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const { coach, mode } = useCoachConnection();
   const [explanation, setExplanation] = useState<ExplainForecastResult | null>(null);
   const [suggestion, setSuggestion] = useState<GoalAdjustmentSuggestion | null>(null);
+  const [coachError, setCoachError] = useState<string | null>(null);
   const forecast = useMemo(
     () => forecastGoal({ goal, goals: data.goals, transactions: data.transactions, assumptions: data.assumptions, historyMonths, asOf }),
     [goal, data.goals, data.transactions, data.assumptions, historyMonths, asOf],
@@ -47,24 +48,26 @@ export function GoalView({
 
   useEffect(() => {
     let cancelled = false;
+    setCoachError(null);
     Promise.all([
-      goalCoach.explainForecast({ goalName: goal.name, forecast }),
-      goalCoach.suggestGoalAdjustment({ goalName: goal.name, targetDate: goal.targetDate, forecast }),
+      coach.explainForecast({ goalName: goal.name, targetDate: goal.targetDate, cashBufferCents: goal.cashBufferCents, forecast }),
+      coach.suggestGoalAdjustment({ goalName: goal.name, targetDate: goal.targetDate, cashBufferCents: goal.cashBufferCents, forecast }),
     ]).then(([nextExplanation, nextSuggestion]) => {
       if (!cancelled) {
         setExplanation(nextExplanation);
         setSuggestion(nextSuggestion);
       }
-    }).catch(() => {
+    }).catch((error: unknown) => {
       if (!cancelled) {
         setExplanation(null);
         setSuggestion(null);
+        setCoachError(errorMessage(error));
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [goal.id, goal.name, goal.targetDate, forecast]);
+  }, [coach, goal.id, goal.name, goal.targetDate, goal.cashBufferCents, forecast]);
 
   return (
     <>
@@ -124,17 +127,24 @@ export function GoalView({
             </ul>
           )}
         </div>
-        <div className="panel demo-panel">
-          <div className="badge-row"><Badge kind="demo">Demo suggestion</Badge></div>
-          <h2>Placeholder explanation</h2>
-          <p className="disclaimer">{explanation?.disclaimer ?? DEMO_DISCLAIMER}</p>
-          {explanation ? explanation.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>) : <p className="muted">Preparing the demo note…</p>}
+        <div className={explanation?.provider === "gemini" ? "panel" : "panel demo-panel"}>
+          <CoachPrivacyPanel />
+          <div className="badge-row">
+            {explanation?.provider === "gemini" ? <Badge kind="gemini">Gemini</Badge> : <Badge kind="demo">Demo suggestion</Badge>}
+          </div>
+          <h2>{explanation?.provider === "gemini" ? "Gemini explanation" : "Placeholder explanation"}</h2>
+          {mode === "gemini" && explanation?.provider === "demo-placeholder" ? (
+            <p className="warning" role="status">Gemini was unavailable, so this note is the demo placeholder.</p>
+          ) : null}
+          <p className="disclaimer">{explanation?.disclaimer ?? "Preparing the note from the active coach."}</p>
+          {coachError ? <p className="field-error" role="alert">{coachError}</p> : null}
+          {explanation ? explanation.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>) : <p className="muted">Preparing the note…</p>}
           {suggestion ? (
             <div className="suggestion">
               <p>{suggestion.summary}</p>
               <p className="muted">{suggestion.rationale}</p>
               {suggestion.proposedTargetDate ? (
-                <button className="button" type="button" onClick={() => settle(onApproveDate(goal, suggestion.proposedTargetDate!))}>
+                <button className="button" type="button" onClick={() => settle(onApproveDate(goal, suggestion.proposedTargetDate!, suggestion.provider))}>
                   Approve date change to {suggestion.proposedTargetDate}
                 </button>
               ) : null}

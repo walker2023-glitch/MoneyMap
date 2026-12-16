@@ -13,19 +13,23 @@ export function errorMessage(error: unknown): string {
   return "Something went wrong.";
 }
 
-export function Badge({ kind, children }: { kind: "user" | "demo" | "draft" | "approved" | "calculated" | "sample"; children: ReactNode }) {
+export function Badge({ kind, children }: { kind: "user" | "demo" | "gemini" | "draft" | "approved" | "calculated" | "sample"; children: ReactNode }) {
   return <span className={`badge ${kind}`}>{children}</span>;
 }
 
 export function SourceBadge({ source }: { source: FieldSource }) {
-  return source === "user-edit" ? <Badge kind="user">You edited</Badge> : <Badge kind="demo">Demo suggestion</Badge>;
+  if (source === "user-edit") return <Badge kind="user">You edited</Badge>;
+  if (source === "calculated") return <Badge kind="calculated">Calculated</Badge>;
+  if (source === "gemini-suggestion") return <Badge kind="gemini">Gemini</Badge>;
+  return <Badge kind="demo">Demo suggestion</Badge>;
 }
 
 export function Legend() {
   return (
     <ul className="legend">
       <li><Badge kind="user">You entered</Badge> <span>Answers and edits you typed.</span></li>
-      <li><Badge kind="demo">Demo suggestion</Badge> <span>Placeholder coach text. No model is connected.</span></li>
+      <li><Badge kind="demo">Demo suggestion</Badge> <span>Placeholder coach text. No model produced it.</span></li>
+      <li><Badge kind="gemini">Gemini</Badge> <span>Text from Gemini. Amounts are still calculated here.</span></li>
       <li><Badge kind="draft">Draft</Badge> <span>A proposal that is not saved as a goal yet.</span></li>
       <li><Badge kind="approved">Approved</Badge> <span>Financial data you explicitly saved.</span></li>
       <li><Badge kind="calculated">Calculated</Badge> <span>Arithmetic done by the app, not by the coach.</span></li>

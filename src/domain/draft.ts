@@ -32,8 +32,8 @@ export function validateGoalDraft(draft: GoalDraft): string[] {
   if (draft.assumptions.length === 0 || draft.assumptions.some((item) => !item.trim())) {
     errors.push("At least one assumption is required.");
   }
-  if (draft.status !== "draft" || draft.source !== "demo-adapter") {
-    errors.push("Only a demo draft can be reviewed for approval.");
+  if (draft.status !== "draft" || (draft.source !== "demo-adapter" && draft.source !== "gemini")) {
+    errors.push("Only a coach draft can be reviewed for approval.");
   }
   return errors;
 }

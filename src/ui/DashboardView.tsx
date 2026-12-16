@@ -76,9 +76,9 @@ export function DashboardView({
           <p className="eyebrow">Your plan</p>
           <h2>Active goals</h2>
         </div>
-        <button className="text-button" type="button" onClick={onOpenCoach}>Plan one with the demo coach →</button>
+        <button className="text-button" type="button" onClick={onOpenCoach}>Plan one with the goal coach →</button>
       </section>
-      {activeGoals.length === 0 ? <p className="muted">No active goals yet. Create one yourself, or start with a vague idea in the demo coach.</p> : null}
+      {activeGoals.length === 0 ? <p className="muted">No active goals yet. Create one yourself, or start with a vague idea in the goal coach.</p> : null}
       <section className="goal-grid" data-testid="goal-list">
         {activeGoals.map((goal) => (
           <GoalCard key={goal.id} goal={goal} data={data} asOf={asOf} historyMonths={historyMonths} onOpen={onOpenGoal} />
